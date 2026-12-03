@@ -112,7 +112,7 @@ The author reframed the question: the assistant should say how Google advises, w
 | Biblioteca de Alcântara → Piscina do Alvito | 659 m, no stairs, +29% in the last ~40 m on Estrada do Alvito | gentler way along Rua Professor Vieira Natividade, 813 m, +12%, about +4 min; Google cannot be made to follow it with 3 waypoints |
 | Let's Pastrami → Escola de Pedro Nunes | 1,382 m, no stairs, +14% on Calçada da Estrela | Google's route is already the most comfortable found |
 
-Google's walking time is estimated at GraphHopper's foot pace; "gentler" means the steepest 15 m stretch is at least 3 points lower, within +10 min or +50% of Google's time.
+Google's walking time is estimated at GraphHopper's foot pace; "gentler" means the steepest 15 m stretch is at least 3 points lower, within +10 min or +50% of Google's time (this time cap was later dropped, Finding 11).
 
 Also found: a slope limit sent with the request (`custom_model`) does not change where GraphHopper snaps the end point. The route then detours to reach a steep last edge that a profile with the same limit avoids (Comércio → Sé: 4.3 km instead of 0.6 km). Each limit therefore has its own profile.
 
