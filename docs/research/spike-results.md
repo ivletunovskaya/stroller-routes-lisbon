@@ -124,6 +124,15 @@ The Alvito pool has entrances on both sides (author). To the entrance on the Est
 
 This also exposed noise in the check: on the same street, the 2 m model gave Google's line +18% and ours +13%, because the two lines sit a few metres apart (walls, kerbs, embankments). A Google line within 15 m of ours everywhere now counts as the same way (`SAME_WAY_M`): only stairs are compared, and it is not offered as an "alternative" to itself.
 
+## Finding 10: the links keep their waypoints on the phone (2026-12-03)
+
+The author sent two pinned links to herself in Telegram and opened them in the Google Maps app on her phone. Both kept the waypoint and drew the route through it, shown as two legs:
+
+- MACAM → Sud Kids, 1 waypoint (by the MAAT bridge): 22 min in the app. Our estimate was 1,562 m, 19 min; the app walks at a slower pace than GraphHopper's foot profile.
+- Rossio → Praça Luís de Camões, 1 waypoint: 17 min in total, 37 m of climb shown by the app. Routes API gave 1,143 m and no stairs for the same link.
+
+So the delivery method works as planned: a Google Maps URL with waypoints, opened from Telegram, is honoured by the app. The app shows each waypoint as a stop, so the reply should say that the middle point is only there to keep Google on the gentle way.
+
 ## Measurement log
 
 Raw observations from the session runs, kept so that later documents can cite them.
@@ -143,8 +152,8 @@ Raw observations from the session runs, kept so that later documents can cite th
 - [x] DGT MDT 2 m tiles downloaded and wired in (GraphHopper grid + 2 m slope check).
 - [ ] Tune what counts as "gentler" and the extra-time budget on real trips (Finding 8).
 - [x] Google Maps Platform key set up; the check runs (computeRoutes + map matching).
-- [ ] For each real trip, check whether the link with ≤3 waypoints keeps Google on our route.
-- [ ] The author taps each link inside Telegram and records whether the Google Maps app keeps the waypoints and draws the same route.
+- [x] For each real trip, check whether the link with ≤3 waypoints keeps Google on our route (Finding 8).
+- [x] The author taps each link inside Telegram and records whether the Google Maps app keeps the waypoints and draws the same route (Finding 10).
 - [ ] Go / no-go decision.
 
 ## How to reproduce
