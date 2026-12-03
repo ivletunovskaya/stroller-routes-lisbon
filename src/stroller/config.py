@@ -122,7 +122,12 @@ def _parse_lift(raw: dict) -> Lift:
         if not m:
             raise ConfigError(f"lift {label!r}: hours must be HH:MM-HH:MM or 'unknown'")
         h1, m1, h2, m2 = map(int, m.groups())
-        hours = (time(h1, m1), time(h2, m2))
+        try:
+            hours = (time(h1, m1), time(h2, m2))
+        except ValueError as e:
+            raise ConfigError(f"lift {label!r}: hours {raw['hours']!r} are not valid times") from e
+        if hours[0] >= hours[1]:
+            raise ConfigError(f"lift {label!r}: hours must open before they close")
     if raw["kind"] not in ("lift", "funicular"):
         raise ConfigError(f"lift {label!r}: kind must be 'lift' or 'funicular'")
     for flag in ("stroller_ok", "running"):

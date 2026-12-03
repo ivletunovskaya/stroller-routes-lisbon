@@ -16,7 +16,9 @@ if [ "${1:-}" = "--rebuild" ]; then
   rm -rf data/graph-cache
 fi
 
-for f in data/lisbon.osm.pbf data/elevation-hgt; do
+# GraphHopper reads only this tile name and silently builds a flat graph without it,
+# which would switch off every slope limit.
+for f in data/lisbon.osm.pbf data/elevation-hgt/N38W010.hgt.zip; do
   if [ ! -e "$f" ]; then
     echo "$f is missing: see 'Set up the router' in README.md" >&2
     exit 1
@@ -24,8 +26,9 @@ for f in data/lisbon.osm.pbf data/elevation-hgt; do
 done
 
 if [ ! -f "$JAR" ]; then
-  curl -fsSL -o "$JAR" \
+  curl -fsSL -o "$JAR.part" \
     "https://github.com/graphhopper/graphhopper/releases/download/${GH_VERSION}/graphhopper-web-${GH_VERSION}.jar"
+  mv "$JAR.part" "$JAR"
 fi
 
 # Java 17 or newer; Homebrew's openjdk@21 is not on the PATH by default.

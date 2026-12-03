@@ -2,7 +2,7 @@
 
 Run after changing the [slope] section of config/thresholds.toml, then add a matching
 "stroller_up<limit>" profile to config/graphhopper.yml for any new limit and rebuild
-the graph (delete data/graph-cache and start GraphHopper again).
+the graph (scripts/run_graphhopper.sh --rebuild).
 """
 
 import json

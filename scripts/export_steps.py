@@ -1,9 +1,8 @@
 """Write the street staircases of Lisbon to data/street-stairs.geojson.
 
 Reads data/lisbon-steps.geojson (made by scripts/fetch_osm.sh) and drops staircases
-that are not on a street: inside buildings and stations (`indoor`, `level`) and
-escalators (`conveying`). Routes pass right above or beside those, and counting them
-as route stairs gave false alarms in the risk check.
+that are not on a street: inside buildings and stations, and escalators (see
+stroller.stairs.is_street_stair).
 
 Each kept feature carries its OSM way id ("w123") and name, so a stair found on a
 route can be named in a reply.
@@ -13,13 +12,11 @@ import json
 import sys
 from pathlib import Path
 
+from stroller.stairs import is_street_stair
+
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "data" / "lisbon-steps.geojson"
 TARGET = ROOT / "data" / "street-stairs.geojson"
-
-
-def is_street_stair(props: dict) -> bool:
-    return not (props.get("indoor") or "level" in props or "conveying" in props)
 
 
 def main() -> None:

@@ -1,5 +1,5 @@
 import json
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -63,9 +63,26 @@ def test_lift_with_unknown_hours_is_available_and_says_so(tmp_path):
     assert lift.hours is None
 
 
-def test_bad_hours_do_not_load(tmp_path):
+@pytest.mark.parametrize("hours", ["8 to 9", "25:00-26:00", "21:00-08:00", "08:00-08:00"])
+def test_bad_hours_do_not_load(tmp_path, hours):
     with pytest.raises(config.ConfigError, match="Elevador da Sé"):
-        config.load_lifts(write_lifts(tmp_path, {**LIFT, "hours": "8 to 9"}))
+        config.load_lifts(write_lifts(tmp_path, {**LIFT, "hours": hours}))
+
+
+@pytest.mark.parametrize(
+    ("utc", "open_"),
+    [
+        # Summer: Lisbon is UTC+1, so 20:30 UTC is 21:30 and the lift has closed.
+        (datetime(2026, 7, 1, 20, 30, tzinfo=UTC), False),
+        # Winter: Lisbon is UTC, so 20:30 UTC is 20:30 and the lift is open.
+        (datetime(2026, 12, 3, 20, 30, tzinfo=UTC), True),
+        # Summer morning: 06:30 UTC is 07:30 in Lisbon, before opening.
+        (datetime(2026, 7, 1, 6, 30, tzinfo=UTC), False),
+    ],
+)
+def test_hours_are_lisbon_time_for_aware_datetimes(tmp_path, utc, open_):
+    lifts = config.load_lifts(write_lifts(tmp_path, LIFT))
+    assert bool(config.available_lifts(lifts, utc)) is open_
 
 
 def test_the_project_lift_file_loads():
