@@ -133,6 +133,12 @@ The author sent two pinned links to herself in Telegram and opened them in the G
 
 So the delivery method works as planned: a Google Maps URL with waypoints, opened from Telegram, is honoured by the app. The app shows each waypoint as a stop, so the reply should say that the middle point is only there to keep Google on the gentle way.
 
+## Finding 11: no time cap; long detours become a question (2026-12-03)
+
+The author's rule: always offer the best way available over Google's, the one that is gentler and only minimally longer. `pick_better` in `spike/compare_routes.py` now drops the extra-time budget (10 min or half of Google's time) and picks the quickest alternative that is better than Google's route; `GENTLER_BY` stays only as a margin for 2 m terrain noise. If a much gentler way exists at a higher cost, it is printed as "gentlest".
+
+Rerunning all trips changed one answer. Praça do Comércio → Sé: Google's way takes 6 min with one +20% stretch and no stairs; the only noticeably gentler way (+9%) goes round the hill and takes 57 min. Under the old budget it was not offered. The author's answer: the assistant is a bot, so it should ask, "there is a gentler way, but it is 50 minutes longer; do you want it?". So when Google's route has no stairs and the gentler way more than doubles the walk (`ASK_WHEN_EXTRA_OVER_SHARE`, a first guess), the bot gives Google's route and asks. When Google's route has stairs, the stair-free way is sent directly. Rossio → Praça Luís de Camões now also shows the gentlest way as a question: +7% instead of +15%, at +47 min.
+
 ## Measurement log
 
 Raw observations from the session runs, kept so that later documents can cite them.
@@ -150,7 +156,7 @@ Raw observations from the session runs, kept so that later documents can cite th
 - [ ] Her notes for them: where the stairs actually are and which way she walks with a stroller.
 - [ ] DGT tiles for Monsanto and western Belém.
 - [x] DGT MDT 2 m tiles downloaded and wired in (GraphHopper grid + 2 m slope check).
-- [ ] Tune what counts as "gentler" and the extra-time budget on real trips (Finding 8).
+- [x] Decide what counts as "gentler" and how much extra time is acceptable (Finding 11: no cap, long detours offered as a question).
 - [x] Google Maps Platform key set up; the check runs (computeRoutes + map matching).
 - [x] For each real trip, check whether the link with ≤3 waypoints keeps Google on our route (Finding 8).
 - [x] The author taps each link inside Telegram and records whether the Google Maps app keeps the waypoints and draws the same route (Finding 10).

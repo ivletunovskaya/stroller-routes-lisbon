@@ -9,9 +9,9 @@ For every trip in spike/routes.yaml:
   2. build stair-free alternatives on our graph with uphill limits from gentle to
      tolerant,
   3. compare each with Google's route on stairs, steepest climb, total climb and time,
-  4. say whether Google's route is already the most comfortable one found, or which
-     alternative is better and what it costs in extra time, and whether a Google link
-     can be made to follow it.
+  4. say whether Google's route is already the most comfortable one found, or give the
+     quickest alternative that is better (and the gentlest, if it is another way), what
+     it costs in extra time, and whether a Google link can be made to follow it.
 
 Run with GOOGLE_MAPS_API_KEY set and GraphHopper on localhost:8989.
 """
@@ -33,10 +33,16 @@ import spike_routes as sr  # noqa: E402
 # each has a profile in config/graphhopper.yml.
 UPHILL_LIMITS = [5, 7, 9, 12]
 # An alternative is "gentler" when its steepest climb is at least this many points lower.
+# This is a margin for measurement noise on the 2 m terrain, not a comfort preference.
 GENTLER_BY = 3.0
-# Extra time an alternative may cost: the larger of these two.
-MAX_EXTRA_MIN = 10.0
-MAX_EXTRA_SHARE = 0.5
+# There is no cap on extra time (author's decision, 2026-12-03): among the alternatives
+# that are better than Google's route, the answer is the one that costs the least extra
+# time, and the gentlest one is shown as well when it is a different way.
+# When Google's route has no stairs and the gentler way costs more extra time than this
+# share of Google's own time, the bot does not send it straight away: it gives Google's
+# route and asks whether the parent wants the longer gentle way (author's decision,
+# 2026-12-03; the share itself is a first guess).
+ASK_WHEN_EXTRA_OVER_SHARE = 1.0
 
 
 @dataclass
@@ -71,28 +77,35 @@ def reaches(route: sr.Route, start, end) -> bool:
     return max(miss_start, miss_end) <= sr.SNAP_LIMIT_M
 
 
-def pick_better(google: Option, options: list[Option]) -> tuple[Option | None, str]:
-    budget = max(MAX_EXTRA_MIN, MAX_EXTRA_SHARE * google.time_min)
-    usable = [o for o in options if o.up is not None and o.time_min - google.time_min <= budget]
+def pick_better(google: Option, options: list[Option]) -> tuple[Option | None, Option | None, str]:
+    """Return (answer, gentlest alternative if different, reason).
+
+    The answer is the quickest alternative that is better than Google's route: stair-free
+    when Google's has stairs, otherwise noticeably gentler.
+    """
+    usable = [o for o in options if o.up is not None]
     if google.stairs:
-        if usable:
-            best = min(usable, key=lambda o: (round(o.up), o.time_min))
-            return best, "Google's route has stairs; this one has none"
-        if options:
-            best = min(options, key=lambda o: o.time_min)
-            return best, "Google's route has stairs; the only stair-free way is a long detour"
-        return None, "Google's route has stairs and no stair-free way was found"
-    if google.up is None:
-        return None, "cannot compare: Google's route leaves the 2 m terrain"
-    # An option on the same way as Google's (lines within a few metres) is not an
-    # alternative, however its measured slope differs.
-    g_line = sr.line_m(google.coords)
-    usable = [o for o in usable if sr.line_m(o.coords).hausdorff_distance(g_line) > sr.SAME_WAY_M]
-    gentler = [o for o in usable if o.up <= google.up - GENTLER_BY]
-    if not gentler:
-        return None, "Google's route is already the most comfortable one found"
-    best = min(gentler, key=lambda o: (round(o.up), o.time_min))
-    return best, "gentler than Google's route"
+        if not options:
+            return None, None, "Google's route has stairs and no stair-free way was found"
+        better = usable or options
+        why = "Google's route has stairs; this one has none"
+    else:
+        if google.up is None:
+            return None, None, "cannot compare: Google's route leaves the 2 m terrain"
+        # An option on the same way as Google's (lines within a few metres) is not an
+        # alternative, however its measured slope differs.
+        g_line = sr.line_m(google.coords)
+        usable = [o for o in usable if sr.line_m(o.coords).hausdorff_distance(g_line) > sr.SAME_WAY_M]
+        better = [o for o in usable if o.up <= google.up - GENTLER_BY]
+        if not better:
+            return None, None, "Google's route is already the most comfortable one found"
+        why = "gentler than Google's route"
+    best = min(better, key=lambda o: o.time_min)
+    rated = [o for o in better if o.up is not None]
+    gentlest = min(rated, key=lambda o: (round(o.up), o.time_min)) if rated else None
+    if gentlest is best or (gentlest and best.up is not None and gentlest.up > best.up - GENTLER_BY):
+        gentlest = None
+    return best, gentlest, why
 
 
 def main() -> None:
@@ -133,12 +146,17 @@ def main() -> None:
                 options.append(o)
                 print(f"limit {limit:>2}%       : {describe(o, names)}")
 
-            best, why = pick_better(google, options)
+            best, gentlest, why = pick_better(google, options)
             if best is None:
                 print(f"answer          : {why}")
                 continue
             extra = best.time_min - google.time_min
             print(f"answer          : {why} ({best.label}, {extra:+.0f} min)")
+            ask = not google.stairs and extra > ASK_WHEN_EXTRA_OVER_SHARE * google.time_min
+            print(f"bot             : {'give Google route, ask: longer gentle way?' if ask else 'send this way'}")
+            if gentlest is not None:
+                g_extra = gentlest.time_min - google.time_min
+                print(f"gentlest        : {gentlest.label}, +{gentlest.up:.0f}%, {g_extra:+.0f} min (offered as a question)")
             sr.pin_to_google(client, key, start, end, best.route, names)
 
 
