@@ -139,6 +139,17 @@ The author's rule: always offer the best way available over Google's, the one th
 
 Rerunning all trips changed one answer. Praça do Comércio → Sé: Google's way takes 6 min with one +20% stretch and no stairs; the only noticeably gentler way (+9%) goes round the hill and takes 57 min. Under the old budget it was not offered. The author's answer: the assistant is a bot, so it should ask, "there is a gentler way, but it is 50 minutes longer; do you want it?". So when Google's route has no stairs and the gentler way more than doubles the walk (`ASK_WHEN_EXTRA_OVER_SHARE`, a first guess), the bot gives Google's route and asks. When Google's route has stairs, the stair-free way is sent directly. Rossio → Praça Luís de Camões now also shows the gentlest way as a question: +7% instead of +15%, at +47 min.
 
+## Decision: go (2026-12-03)
+
+The author decided to go on to U2. What the risk check showed:
+
+- **The router finds stair-free ways that match the author's experience.** MACAM → Sud Kids goes over the MAAT bridge ramp (confirmed by her); the Alvito pool's road-side approach is indeed very steep, and the side entrance is the gentle one (Findings 7–9).
+- **Google Maps links hold the stair-free way** with 1–2 waypoints where it can be held, and the Google Maps app keeps the waypoints when the link is tapped from Telegram (Findings 6, 10). Where 3 waypoints do not hold it, the check says so (Comércio → Sé gentle way, Alvito road-side entrance).
+- **Stairs on Google's line are found by map matching**, not by proximity (Finding 2); our own routes take stairs from the route details (Finding 7).
+- **The answer is relative to Google's route** (Finding 8), with no cap on extra time and a question before long detours (Finding 11).
+
+Carried into later units, not blocking: lifts and funiculars (U3, needed for Castelo), DGT tiles for Monsanto and western Belém (U2), the "ask before a detour that more than doubles the walk" point (U5/U6, tune with parents), and the author's own notes for the Let's Pastrami → Escola de Pedro Nunes trip. U4's approach still describes the proximity rule for stairs; it should use map matching (Finding 2).
+
 ## Measurement log
 
 Raw observations from the session runs, kept so that later documents can cite them.
@@ -160,7 +171,7 @@ Raw observations from the session runs, kept so that later documents can cite th
 - [x] Google Maps Platform key set up; the check runs (computeRoutes + map matching).
 - [x] For each real trip, check whether the link with ≤3 waypoints keeps Google on our route (Finding 8).
 - [x] The author taps each link inside Telegram and records whether the Google Maps app keeps the waypoints and draws the same route (Finding 10).
-- [ ] Go / no-go decision.
+- [x] Go / no-go decision: go (2026-12-03).
 
 ## How to reproduce
 
