@@ -17,17 +17,17 @@
       "multiply_by": "0"
     },
     {
-      "if": "average_slope > 6.0",
+      "if": "average_slope > 6",
       "multiply_by": "0.5"
     },
     {
-      "if": "average_slope < -7.0",
+      "if": "average_slope < -7",
       "multiply_by": "0.75"
     }
   ],
   "speed": [
     {
-      "if": "average_slope > 6.0",
+      "if": "average_slope > 6",
       "multiply_by": "0.7"
     },
     {

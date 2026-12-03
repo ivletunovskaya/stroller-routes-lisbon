@@ -1,20 +1,35 @@
-# Slope thresholds shared by the router model and the route check.
-# Starting values; tuned during the risk check on real routes.
+# Numbers shared by the router profiles and the route check.
+# Tuned during the risk check on real trips (docs/research/spike-results.md).
+# After changing [slope], regenerate the router profiles:
+#   uv run scripts/make_profiles.py
 
 [slope]
-# Percent grade. Steeper sections are forbidden for strollers.
-max_uphill = 8.0
-max_downhill = 10.0
-# Above this grade a climb starts costing extra. Descents cost half as much.
-soft_uphill = 4.0
-soft_downhill = 6.0
+# Percent grade on GraphHopper's elevation grid. Each limit becomes a stair-free
+# router profile "stroller_up<limit>"; alternatives are searched under all of them,
+# from gentle to tolerant.
+uphill_limits = [5, 7, 9, 12]
+# For a profile with uphill limit L:
+#   - climbs steeper than L and descents steeper than L + downhill_extra are forbidden,
+#   - climbs above L / 2 and descents steeper than L / 2 + 1 cost extra,
+#   - climbs above L / 2 are slower, gentler climbs above slow_from slightly slower.
+downhill_extra = 2.0
+slow_from = 2.0
 
-[stairs_match]
-# A staircase counts as used by a route when this share of its length
-# lies within the buffer around the route line and the bearings roughly agree.
-buffer_m = 10.0
-min_share = 0.5
-max_bearing_diff_deg = 35.0
-# Both ends of the staircase must be near the route, and the route must cover
-# at least this share of the staircase length between them.
-min_span = 0.7
+[compare]
+# An alternative is "gentler" than Google's route when its steepest 15 m stretch
+# is at least this many points lower (a margin for terrain noise).
+gentler_by = 3.0
+# A Google line within this distance of ours everywhere is the same way.
+same_way_m = 15.0
+# When Google's route has no stairs and the gentler way costs more extra time than
+# this share of Google's own time, the bot asks before sending it.
+ask_when_extra_over_share = 1.0
+
+[check]
+# Google's line may be at most this many points steeper than ours for a link to hold.
+slope_tolerance = 2.0
+# Waypoints per Google Maps link (mobile browsers keep at most 3).
+max_waypoints = 3
+# A route whose start or end is farther than this from the requested point does
+# not reach it (the router snapped the point elsewhere).
+snap_limit_m = 40.0

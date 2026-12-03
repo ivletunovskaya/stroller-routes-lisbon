@@ -29,6 +29,8 @@ osmium tags-filter --overwrite -o data/lisbon-offground.osm.pbf \
 osmium export --overwrite --add-unique-id=type_id --geometry-types=linestring,polygon \
   -o data/lisbon-offground.geojson data/lisbon-offground.osm.pbf
 
+uv run python scripts/export_steps.py
+
 echo "Lisbon extract: data/lisbon.osm.pbf"
-echo "Staircases: data/lisbon-steps.geojson"
+echo "Staircases: data/lisbon-steps.geojson (street ones: data/street-stairs.geojson)"
 echo "Off-ground walkways: data/lisbon-offground.geojson"
