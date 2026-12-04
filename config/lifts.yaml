@@ -3,6 +3,8 @@
 # Every lift needs: id, name, kind (lift | funicular), bottom and top as [lat, lon],
 # hours ("HH:MM-HH:MM" in Lisbon time, or "unknown" when the operator does not publish
 # them), stroller_ok, running, last_checked (the date the status was last checked).
+# A lift with hours "unknown" counts as open at any time, and replies must say its
+# hours are unknown (the author's decision, 2026-12-04; check on site and correct).
 #
 # Sources: docs/research/2026-11-17-technical-research.md (section 4, status Nov 2026),
 # EMEL's pedestrian accessibility page, and OpenStreetMap for positions.
