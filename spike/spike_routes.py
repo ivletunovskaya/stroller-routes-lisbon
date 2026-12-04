@@ -23,7 +23,6 @@ import json
 import math
 import os
 import sys
-import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import quote
@@ -52,7 +51,11 @@ SLOPE_TOLERANCE = 2.0
 # 2 m model), so on the same way only stairs are compared.
 SAME_WAY_M = 15.0
 
-THRESHOLDS = tomllib.loads((ROOT / "config" / "thresholds.toml").read_text())
+# Values the risk check started with, frozen here; the product reads config/thresholds.toml.
+THRESHOLDS = {
+    "slope": {"max_uphill": 8.0},
+    "stairs_match": {"buffer_m": 10.0, "min_share": 0.5, "max_bearing_diff_deg": 35.0, "min_span": 0.7},
+}
 
 
 # ---------- geometry in metres around Lisbon ----------

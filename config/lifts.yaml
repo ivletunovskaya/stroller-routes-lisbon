@@ -1,0 +1,113 @@
+# Public lifts and funiculars the router may use in Lisbon. Kept by hand and reviewed monthly.
+#
+# Every lift needs: id, name, kind (lift | funicular), bottom and top as [lat, lon],
+# hours ("HH:MM-HH:MM" in Lisbon time, or "unknown" when the operator does not publish
+# them), stroller_ok, running, last_checked (the date the status was last checked).
+# A lift with hours "unknown" counts as open at any time, and replies must say its
+# hours are unknown (the author's decision, 2026-12-04; check on site and correct).
+#
+# Sources: docs/research/2026-11-17-technical-research.md (section 4, status Nov 2026),
+# EMEL's pedestrian accessibility page, and OpenStreetMap for positions.
+# Positions marked "approximate" are the lift building from OpenStreetMap, not the
+# street doors at the bottom and the top; they need checking on site before the
+# router relies on them.
+
+lifts:
+  - id: fanqueiros
+    name: Elevador do Castelo (Rua dos Fanqueiros to Rua da Madalena)
+    kind: lift
+    bottom: [38.711387, -9.136058]
+    top: [38.711387, -9.136058]
+    hours: unknown
+    stroller_ok: true
+    running: true
+    last_checked: 2026-11-19
+    note: EMEL, free. First of the two lifts Baixa to Castelo. Positions approximate.
+
+  - id: chao-do-loureiro
+    name: Elevador do Mercado do Chão do Loureiro (to Costa do Castelo)
+    kind: lift
+    bottom: [38.712112, -9.134901]
+    top: [38.712112, -9.134901]
+    hours: unknown
+    stroller_ok: true
+    running: true
+    last_checked: 2026-11-19
+    note: EMEL, free. Second of the two lifts Baixa to Castelo. Positions approximate.
+
+  - id: se
+    name: Elevador da Sé
+    kind: lift
+    bottom: [38.709554, -9.133093]
+    top: [38.709554, -9.133093]
+    hours: "08:00-21:00"
+    stroller_ok: true
+    running: true
+    last_checked: 2026-11-19
+    note: EMEL, free, 8 people. Campo das Cebolas side to the Sé. Positions approximate.
+
+  - id: santa-luzia
+    name: Elevador de Santa Luzia (Rua Norberto de Araújo to Portas do Sol)
+    kind: lift
+    bottom: [38.711533, -9.130219]
+    top: [38.711533, -9.130219]
+    hours: unknown
+    stroller_ok: true
+    running: true
+    last_checked: 2026-11-19
+    note: EMEL, free. Stroller access not confirmed by a source yet. Positions approximate.
+
+  - id: graca
+    name: Funicular da Graça (Rua dos Lagares to Miradouro Sophia de Mello Breyner)
+    kind: funicular
+    bottom: [38.716624, -9.132347]
+    top: [38.716430, -9.131557]
+    hours: "07:00-20:45"
+    stroller_ok: true
+    running: true
+    last_checked: 2026-11-19
+    note: Carris, paid (EUR 4.30 for 2 trips). Built as an accessibility link.
+
+  - id: santa-justa
+    name: Elevador de Santa Justa (Rua do Ouro to Largo do Carmo)
+    kind: lift
+    bottom: [38.712135, -9.139472]
+    top: [38.712135, -9.139472]
+    hours: unknown
+    stroller_ok: true
+    running: false
+    last_checked: 2026-11-19
+    note: Carris, paid. Closed since September 2025, no reopening date. Positions approximate.
+
+  - id: gloria
+    name: Elevador da Glória (Restauradores to São Pedro de Alcântara)
+    kind: funicular
+    bottom: [38.716154, -9.142704]
+    top: [38.714159, -9.143962]
+    hours: unknown
+    stroller_ok: false
+    running: false
+    last_checked: 2026-11-19
+    note: Carris. Closed since the 3 September 2025 accident; replacement expected 2029.
+
+  - id: lavra
+    name: Elevador do Lavra (Largo da Anunciada to Rua Câmara Pestana)
+    kind: funicular
+    bottom: [38.717840, -9.141817]
+    top: [38.718645, -9.140172]
+    hours: unknown
+    stroller_ok: false
+    running: false
+    last_checked: 2026-11-19
+    note: Carris. Closed, no date. Cars have steps.
+
+  - id: bica
+    name: Elevador da Bica (Rua de São Paulo to Largo do Calhariz)
+    kind: funicular
+    bottom: [38.708574, -9.146795]
+    top: [38.710757, -9.145804]
+    hours: unknown
+    stroller_ok: false
+    running: false
+    last_checked: 2026-11-19
+    note: Carris. Closed, no date. Cars have steps.
