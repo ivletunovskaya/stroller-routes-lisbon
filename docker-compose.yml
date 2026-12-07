@@ -1,0 +1,25 @@
+# Router for a server. Not yet run on Docker: it gets its first real run when the
+# pilot server is set up. Locally, use scripts/run_graphhopper.sh instead.
+#
+# Prepare data/ first (README.md, "Set up the router"); the container only reads it
+# and keeps the built graph in data/graph-cache.
+services:
+  graphhopper:
+    image: eclipse-temurin:21-jre
+    working_dir: /app
+    command:
+      - java
+      - -Xmx3g
+      # The config binds to localhost for local runs; inside a container it must
+      # listen on all interfaces, and Compose publishes it to the host's localhost only.
+      - -Ddw.server.application_connectors[0].bind_host=0.0.0.0
+      - -jar
+      - data/graphhopper-web-11.1.jar
+      - server
+      - config/graphhopper.yml
+    volumes:
+      - ./config:/app/config:ro
+      - ./data:/app/data
+    ports:
+      - "127.0.0.1:8989:8989"
+    restart: unless-stopped

@@ -19,7 +19,55 @@ The project is non-commercial. The first version covers Lisbon only.
 
 ## Status
 
-Planning. No code yet. The first step is a risk check on a few real routes: does the router find stair-free routes, and do Google Maps links hold them?
+The risk check is done with a "go" decision ([results](docs/research/spike-results.md)): the router finds stair-free routes that match real trips, and Google Maps links with waypoints keep Google on them, also when tapped from Telegram. Now building the assistant itself, starting with the project skeleton and router data.
+
+## Set up the router (macOS)
+
+Tools: `brew install openjdk@21 uv osmium-tool gdal`.
+
+1. OpenStreetMap data for Lisbon, plus the street staircases and the bridges and tunnels the slope check needs:
+
+   ```bash
+   ./scripts/fetch_osm.sh
+   ```
+
+2. Terrain: download the DGT MDT 2 m GeoTIFF tiles for Lisbon from cdd.dgterritorio.gov.pt (free account) into `data/dgt/`, then:
+
+   ```bash
+   uv run scripts/prepare_elevation.py
+   ```
+
+3. Start GraphHopper on `localhost:8989` (downloads the jar on first use; the first start builds the graph in about a minute):
+
+   ```bash
+   ./scripts/run_graphhopper.sh
+   ```
+
+   After changing the OSM data, the terrain or the router profiles, add `--rebuild`. GraphHopper refuses to start with "Profiles do not match" until the graph is rebuilt.
+
+4. Check it answers:
+
+   ```bash
+   curl -s -X POST localhost:8989/route -H 'Content-Type: application/json' -d '{"profile":"stroller_up12","points":[[-9.18330,38.70039],[-9.19085,38.69637]]}'
+   ```
+
+`docker-compose.yml` runs the same router on a server; it has not been run on Docker yet.
+
+## Configuration
+
+- `config/thresholds.toml`: slope limits and comparison margins, shared by the router and the route check. After changing the slope limits, run `uv run python scripts/make_profiles.py` and rebuild the graph.
+- `config/lifts.yaml`: public lifts and funiculars, with hours, stroller access, whether they run, and when that was last checked. Reviewed by hand every month.
+- Keys (Telegram, Google, Anthropic) come from environment variables only. Locally they live in the git-ignored `.env`.
+
+## Tests
+
+```bash
+uv run pytest
+```
+
+```bash
+uv run ruff check
+```
 
 ## Documents
 

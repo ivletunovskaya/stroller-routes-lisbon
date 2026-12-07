@@ -6,7 +6,7 @@ module: route verification
 problem_type: design_pattern
 component: service_layer
 severity: high
-last_updated: 2026-11-26
+last_updated: 2026-12-03
 applies_when:
   - "Checking whether a route line drawn by another service (Google Maps) uses OSM staircases"
   - "Any check that must say which OSM ways a polyline travels, when the polyline was not built on the OSM graph"
@@ -37,7 +37,8 @@ Why the geometric rule fails:
 
 1. **Snap the foreign line onto the OSM walking graph** with GraphHopper's `/match` endpoint (`foot` profile), then read `road_class` and `osm_way_id` path details. The staircases are the ways on `road_class == steps` segments. See `stairs_by_matching` in `spike/spike_routes.py`.
 2. **Densify the line before matching.** Send a point every ~10 m (`gps_accuracy` 15). Google polylines are sparse, and the matcher needs dense points to follow Lisbon's short street segments.
-3. **Count street staircases only.** Drop OSM `highway=steps` ways tagged `indoor`, `level` or `conveying` (stations, buildings, escalators); see `load_stairs` in `spike/spike_routes.py`. In this session's calibration run, none of the staircases the routes really used carried these tags.
+3. **Count street staircases only, and compare tag values, not tag presence.** Drop OSM `highway=steps` ways inside stations and buildings and escalators: `indoor` other than `no`, `conveying` other than `no`, `level` other than `0`. See `is_street_stair` in `src/stroller/stairs.py` and its table test in `tests/test_stairs.py`. In the calibration run, none of the staircases the routes really used carried these tags.
+   The first version dropped any way that had one of these tags at all (`spike/spike_routes.py` `load_stairs` still does; it is throwaway code). In the Lisbon extract that threw away four real outdoor stairs: `w1092704353`, `w1092704354` and `w1501186356` are tagged `indoor=no`, and `w1374548144` only `level=0`. A route over them would not have been reported as having stairs. The code review on PR #6 (2026-12-03) caught it; the street-stairs file went from 3,718 to 3,722 ways.
 4. **Ask GraphHopper for `osm_way_id`.** It is not a default path detail: add `osm_way_id` to `graph.encoded_values` and rebuild the graph.
 
 ## Why This Matters
