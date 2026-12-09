@@ -139,6 +139,18 @@ The author's rule: always offer the best way available over Google's, the one th
 
 Rerunning all trips changed one answer. Praça do Comércio → Sé: Google's way takes 6 min with one +20% stretch and no stairs; the only noticeably gentler way (+9%) goes round the hill and takes 57 min. Under the old budget it was not offered. The author's answer: the assistant is a bot, so it should ask, "there is a gentler way, but it is 50 minutes longer; do you want it?". So when Google's route has no stairs and the gentler way more than doubles the walk (`ASK_WHEN_EXTRA_OVER_SHARE`, a first guess), the bot gives Google's route and asks. When Google's route has stairs, the stair-free way is sent directly. Rossio → Praça Luís de Camões now also shows the gentlest way as a question: +7% instead of +15%, at +47 min.
 
+## Finding 12: the app stopped opening `api=1` links; the old `saddr`/`daddr` format works (2026-12-09)
+
+A week after Finding 10, the Google Maps app on the author's iPhone stopped opening direction links. Every `https://www.google.com/maps/dir/?api=1&...` link hung on "Loading..." in the app: with or without waypoints, with coordinates or with place names, opened from Claude or from Telegram. The path form (`/maps/dir/A/B/.../data=!4m2!4m1!3e2`) opened as a search for its first point and hung too. A `comgooglemapsurl://` link could not be tapped at all. The same links open fine on a computer, and a route built by hand in the app loads, so the app itself works; it is the hand-over of a directions URL that fails.
+
+The old format works on the phone, from both Claude and Telegram, including waypoints:
+
+`https://maps.google.com/?saddr=<lat>,<lon>&daddr=<wp1>+to:<wp2>+to:<lat>,<lon>&dirflg=w`
+
+The Santos → Basílica da Estrela link with three waypoints opened as a walk with all the stops. An Apple Maps link (`maps.apple.com/?saddr=..&daddr=..&dirflg=w`) also opened.
+
+So the bot sends the `saddr`/`daddr` form; `spike/spike_routes.py::google_link` now builds it. The `saddr`/`daddr` form is undocumented by Google and could stop working too, so the link format should stay in one place and be easy to swap. The Routes API check of whether a link holds our way is unaffected: it uses the same points.
+
 ## Decision: go (2026-12-03)
 
 The author decided to go on to U2. What the risk check showed:

@@ -25,7 +25,6 @@ import os
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from urllib.parse import quote
 
 import httpx
 import rasterio
@@ -382,13 +381,13 @@ def pick_waypoints(ours: Route, baseline: Route | None) -> list[tuple[float, flo
 
 def google_link(start, end, waypoints) -> str:
     fmt = lambda p: f"{p[0]:.6f},{p[1]:.6f}"
-    url = (
-        "https://www.google.com/maps/dir/?api=1"
-        f"&origin={fmt(start)}&destination={fmt(end)}&travelmode=walking"
+    # The undocumented saddr/daddr form: the Google Maps iPhone app stopped
+    # opening api=1 direction links in Dec 2026 (spike-results Finding 12).
+    stops = [*waypoints, end]
+    return (
+        f"https://maps.google.com/?saddr={fmt(start)}"
+        f"&daddr={'+to:'.join(fmt(p) for p in stops)}&dirflg=w"
     )
-    if waypoints:
-        url += "&waypoints=" + quote("|".join(fmt(w) for w in waypoints))
-    return url
 
 
 def decode_polyline(encoded: str) -> list[tuple[float, float]]:
