@@ -68,12 +68,16 @@ def _climb(up: float | None) -> str:
 
 
 def _stairs(names: list[str]) -> str:
-    named = [n for n in names if n]
+    # OSM often splits one stair street into several ways with the same name:
+    # each name counts once, each unnamed way counts on its own.
+    named = list(dict.fromkeys(n for n in names if n))
+    total = len(named) + sum(1 for n in names if not n)
     if not named:
-        return "лестница" if len(names) == 1 else f"лестницы ({len(names)})"
+        return "лестница" if total == 1 else f"лестницы ({total})"
     shown = ", ".join(named[:2])
-    more = f" и ещё {len(names) - 2}" if len(names) > 2 else ""
-    return ("лестница: " if len(names) == 1 else "лестницы: ") + shown + more
+    rest = total - len(named[:2])
+    more = f" и ещё {rest}" if rest else ""
+    return ("лестница: " if total == 1 else "лестницы: ") + shown + more
 
 
 def _extra(way: Way, base: Way) -> str:

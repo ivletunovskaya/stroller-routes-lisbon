@@ -24,6 +24,17 @@ def test_kind2_stairs_then_stair_free_way():
     assert "свернуть" not in r.text
 
 
+def test_stair_street_split_into_several_ways_is_named_once():
+    g = Way(10, 14, ["Calçada do Duque", "Calçada do Duque", "", "Escadinhas X"], "https://g")
+    r = compose(Trip(kind=2, google=g, better=B, held=True))
+    assert r.text.count("Calçada do Duque") == 1
+    assert "лестницы: Calçada do Duque, Escadinhas X и ещё 1" in r.text
+    one = Way(10, 14, ["Calçada do Duque", "Calçada do Duque"], "https://g")
+    assert "лестница: Calçada do Duque." in compose(Trip(kind=2, google=one, better=B)).text
+    two = Way(10, 14, ["Calçada do Duque", "Calçada do Duque", ""], "https://g")
+    assert "лестницы: Calçada do Duque и ещё 1." in compose(Trip(kind=2, google=two, better=B)).text
+
+
 def test_kind2_unheld_link_is_flagged():
     r = compose(Trip(kind=2, google=G, better=B, held=False))
     assert "⚠️ Google Maps может свернуть" in r.text
