@@ -53,6 +53,31 @@ Tools: `brew install openjdk@21 uv osmium-tool gdal`.
 
 `docker-compose.yml` runs the same router on a server; it has not been run on Docker yet.
 
+## Run the bot (first version)
+
+The first version runs on this Mac: the router from "Set up the router" and the bot, in one command.
+
+1. Put the bot token from @BotFather into `.env` (git-ignored), next to the Google key:
+
+   ```text
+   TELEGRAM_BOT_TOKEN=123456:ABC...
+   GOOGLE_MAPS_API_KEY=...
+   ```
+
+   Without `GOOGLE_MAPS_API_KEY` the bot still works, but compares with the router's ordinary walk instead of Google's own route.
+
+2. Start it:
+
+   ```bash
+   ./scripts/run_bot.sh
+   ```
+
+   It starts the router if it is not running, waits for it, then starts the bot. `Ctrl+C` stops both. The bot answers only while this runs.
+
+3. In Telegram: build a walking route in Google Maps, tap Share, pick the bot. Or share a place, and the bot asks where you start from.
+
+What it does and does not do yet is in [the bot architecture](docs/architecture/bot.md): no lifts, no free-text place search, replies in Russian only.
+
 ## Configuration
 
 - `config/thresholds.toml`: slope limits and comparison margins, shared by the router and the route check. After changing the slope limits, run `uv run python scripts/make_profiles.py` and rebuild the graph.
